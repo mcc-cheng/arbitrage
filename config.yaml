@@ -1,0 +1,55 @@
+# Arbitrage bot configuration.
+
+# Seconds between scan cycles.
+poll_interval_seconds: 60
+
+# Bankroll used to size suggested arbitrage stakes (your currency).
+bankroll: 1000
+
+# Minimum edge required before an opportunity is alerted.
+thresholds:
+  arb_min_profit_pct: 0.5     # true arbitrage: min guaranteed ROI %, e.g. 0.5 = 0.5%
+  ev_min_pct: 3.0             # +EV: min per-leg expected value %, e.g. 3.0 = 3%
+
+# Which data sources to pull each cycle.
+sources:
+  kalshi: true
+  polymarket: true
+  theoddsapi: true
+  prizepicks: false           # OFF by default: unofficial, may violate ToS. See README.
+
+# Sports to scan. Keys map to per-source identifiers.
+# theoddsapi uses its sport keys (https://the-odds-api.com/sports-odds-data/sports-apis.html)
+sports:
+  - name: NBA
+    theoddsapi_key: basketball_nba
+    prizepicks_league_id: 7
+  - name: NFL
+    theoddsapi_key: americanfootball_nfl
+    prizepicks_league_id: 9
+
+# The Odds API tuning (free credits are scarce).
+theoddsapi:
+  regions: us
+  markets: h2h               # h2h = moneyline (cheapest). Add spreads/totals at credit cost.
+  odds_format: decimal
+  cache_seconds: 120         # reuse responses to conserve credits
+
+# PrizePicks fixed-payout multipliers used for +EV math.
+# Power plays: all legs must hit. Flex plays: partial payouts.
+prizepicks_payouts:
+  power:
+    2: 3.0
+    3: 5.0
+    4: 10.0
+  flex:
+    3: {3: 2.25, 2: 1.25}        # 3-pick flex: 3/3 pays 2.25x, 2/3 pays 1.25x
+    4: {4: 5.0, 3: 1.5}
+    5: {5: 10.0, 4: 2.0, 3: 0.4}
+    6: {6: 25.0, 5: 2.0, 4: 0.4}
+
+# Alerts
+alerts:
+  console: true
+  discord: false
+  telegram: false
